@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hospital Capacity &amp; ED Flow — Decision Report (Synthetic)</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+table{border-collapse:collapse;margin:1rem 0;width:100%}
+th,td{border:1px solid #ccc;padding:.4rem .6rem;text-align:left;font-size:.92rem}
+blockquote{border-left:4px solid #c0392b;background:#fdf2f2;padding:.8rem 1rem}
+h1{font-size:1.6rem} h2{margin-top:2rem}
+</style></head><body>
+<h1>Hospital Capacity &amp; ED Flow — Shift / Executive Decision Report</h1>
+<blockquote>t; **SYNTHETIC DATA ONLY — independent personal portfolio project. No real patient data. Operational flow analytics only; not medical advice, diagnosis, or a clinical recommendation.**</blockquote>
+<ul>
+<li>Run: `run-seed42-days30` · seed 42 · 30 synthetic days · DQ status: **WARN — usable, with flagged caveats** · overall confidence: **medium**</li>
+</ul>
+<h2>Executive KPI summary</h2>
+<table>
+<tr><th>KPI</th><th>Value</th><th>Evidence</th></tr>
+<tr><td>Synthetic arrivals</td><td>9956</td><td>gold_daily_kpis</td></tr>
+<tr><td>Discharges</td><td>6238</td><td>gold_daily_kpis</td></tr>
+<tr><td>Transfers (admissions/observation)</td><td>3718</td><td>gold_daily_kpis</td></tr>
+<tr><td>Total boarding hours</td><td>10342.6</td><td>EV-BOARD-*</td></tr>
+<tr><td>Days covered</td><td>31</td><td>gold_daily_kpis</td></tr>
+</table>
+<h2>Wait times by triage category (operational queue priority)</h2>
+<table>
+<tr><th>Triage</th><th>Patients</th><th>Avg wait (min)</th><th>p90 wait (min)</th><th>Evidence</th></tr>
+<tr><td>1</td><td>211</td><td>2.3</td><td>3.5</td><td>EV-WAIT-T1</td></tr>
+<tr><td>2</td><td>1313</td><td>16.7</td><td>25.8</td><td>EV-WAIT-T2</td></tr>
+<tr><td>3</td><td>4106</td><td>56.1</td><td>87.9</td><td>EV-WAIT-T3</td></tr>
+<tr><td>4</td><td>3149</td><td>101.1</td><td>159.0</td><td>EV-WAIT-T4</td></tr>
+<tr><td>5</td><td>1177</td><td>143.2</td><td>226.5</td><td>EV-WAIT-T5</td></tr>
+</table>
+<h2>Bed occupancy &amp; boarding</h2>
+<table>
+<tr><th>Unit</th><th>Avg occupancy</th><th>Peak</th><th>Avg available</th><th>Evidence</th></tr>
+<tr><td>ED</td><td>80.2%</td><td>100.0%</td><td>8.1</td><td>EV-OCC-ED</td></tr>
+<tr><td>MEDSURG</td><td>77.9%</td><td>99.2%</td><td>23.1</td><td>EV-OCC-MEDSURG</td></tr>
+<tr><td>ICU</td><td>77.8%</td><td>100.0%</td><td>5.7</td><td>EV-OCC-ICU</td></tr>
+<tr><td>OBSERVATION</td><td>77.4%</td><td>100.0%</td><td>4.9</td><td>EV-OCC-OBSERVATION</td></tr>
+<tr><td>TELEMETRY</td><td>77.3%</td><td>98.4%</td><td>12.5</td><td>EV-OCC-TELEMETRY</td></tr>
+</table>
+<table>
+<tr><th>Boarding destination</th><th>Transfers</th><th>Avg boarding (min)</th><th>p90 boarding (min)</th><th>Boarding hours</th><th>Evidence</th></tr>
+<tr><td>MEDSURG</td><td>1378</td><td>169.4</td><td>296.6</td><td>3891.2</td><td>EV-BOARD-MEDSURG</td></tr>
+<tr><td>OBSERVATION</td><td>955</td><td>167.5</td><td>284.7</td><td>2666.4</td><td>EV-BOARD-OBSERVATION</td></tr>
+<tr><td>TELEMETRY</td><td>678</td><td>164.1</td><td>286.4</td><td>1853.9</td><td>EV-BOARD-TELEMETRY</td></tr>
+<tr><td>ICU</td><td>707</td><td>163.9</td><td>281.8</td><td>1931.1</td><td>EV-BOARD-ICU</td></tr>
+</table>
+<h2>Bottleneck evidence (ranked)</h2>
+<table>
+<tr><th>Stage</th><th>Score /100</th><th>Detail</th><th>Formula</th><th>Evidence</th></tr>
+<tr><td>Boarding to MEDSURG</td><td>82.4</td><td>p90 boarding 296.6 min; 3891.2 boarding-hours in window</td><td>p90 boarding / 360min ceiling x 100</td><td>EV-BOARD-MEDSURG</td></tr>
+<tr><td>ED waiting queue (triage 3)</td><td>48.8</td><td>p90 wait 87.9 min across 4106 patients</td><td>p90 wait / 180min target ceiling x 100</td><td>EV-WAIT-T3</td></tr>
+<tr><td>Bed turnaround / cleaning (MEDSURG)</td><td>43.8</td><td>avg 3.5 beds in cleaning per snapshot</td><td>avg beds in cleaning / 8 x 100</td><td>EV-OCC-MEDSURG</td></tr>
+<tr><td>Staffing fill (ICU)</td><td>38.9</td><td>fill 90.3%; 35 shifts below 90% fill</td><td>(1 - fill rate) / 25pts x 100</td><td>EV-STAFF-ICU</td></tr>
+<tr><td>ED bed occupancy</td><td>34.0</td><td>avg 80.2%, peak 100.0%, avg 8.1 beds available</td><td>(avg occupancy - 70%) / 30pts x 100</td><td>EV-OCC-ED</td></tr>
+</table>
+<p>Queue cross-check (Little&#x27;s Law): arrival rate 13.38/hr x avg wait 74.3 min =&gt; ~16.6 people waiting on average.</p>
+<h2>Wait-time risk forecast — next shift</h2>
+<ul>
+<li>Forecast arrivals (next 8-hour shift): **109** (range 87-131)</li>
+<li>Risk score: **45.5/100 (elevated)** · components {&#x27;net_flow_pressure&#x27;: 29.5, &#x27;ed_occupancy&#x27;: 34.0, &#x27;boarding&#x27;: 82.4, &#x27;staffing_gap&#x27;: 38.9}</li>
+<li>Method: mean hourly arrivals over the full window x 8, +/-20% band; risk = 0.30 net-flow pressure + 0.30 ED occupancy + 0.25 boarding p90 + 0.15 staffing gap (each 0-100)</li>
+<li>Evidence: EV-OCC-ED, EV-WAIT-T3 · confidence medium · DQ WARN — usable, with flagged caveats</li>
+</ul>
+<h2>Recommendations (operational only)</h2>
+<h3>REC-01 — Activate flex-bed / flex-staffing coordination for peak hours</h3>
+<p>Coordinate opening flex ED spaces and flex staffing for the 10:00-20:00 peak window; re-check occupancy hourly against EV-OCC-ED.</p>
+<ul>
+<li>Trigger: ED avg occupancy 80.2% &gt;= 80%</li>
+<li>Evidence: EV-OCC-ED, EV-WAIT-T3</li>
+<li>Confidence: medium · DQ status: WARN — usable, with flagged caveats</li>
+<li>Scope: operational coordination only — not a clinical recommendation</li>
+</ul>
+<h3>REC-02 — Run twice-daily transfer-coordination huddles</h3>
+<p>Align ED, bed management, and receiving units on pending transfers; sequence bed cleaning to the longest-boarding destinations first.</p>
+<ul>
+<li>Trigger: p90 boarding 296.6 min &gt;= 180 min</li>
+<li>Evidence: EV-BOARD-MEDSURG, EV-OCC-ED</li>
+<li>Confidence: medium · DQ status: WARN — usable, with flagged caveats</li>
+<li>Scope: operational coordination only — not a clinical recommendation</li>
+</ul>
+<h3>REC-03 — Draw on the flex staffing pool for understaffed units</h3>
+<p>Prioritise flex-pool cover for ICU shifts forecast below 90% fill; publish the fill-rate evidence with the roster request.</p>
+<ul>
+<li>Trigger: ICU fill 90.3% &lt; 92%</li>
+<li>Evidence: EV-STAFF-ICU</li>
+<li>Confidence: medium · DQ status: WARN — usable, with flagged caveats</li>
+<li>Scope: operational coordination only — not a clinical recommendation</li>
+</ul>
+<h3>REC-04 — Pre-position capacity for the next shift</h3>
+<p>Brief the incoming shift on the forecast arrival range and net-flow pressure; stage transfer paperwork and bed-cleaning priority in advance.</p>
+<ul>
+<li>Trigger: wait-risk score 45.5 (elevated)</li>
+<li>Evidence: EV-OCC-ED, EV-WAIT-T3</li>
+<li>Confidence: medium · DQ status: WARN — usable, with flagged caveats</li>
+<li>Scope: operational coordination only — not a clinical recommendation</li>
+</ul>
+<h2>Data-quality gates</h2>
+<table>
+<tr><th>Check</th><th>Status</th><th>Observed</th><th>Fail threshold</th><th>Detail</th></tr>
+<tr><td>quarantine_rate</td><td>pass</td><td>0.0001</td><td>0.01</td><td>5 contract-violating events quarantined of 54104 received</td></tr>
+<tr><td>late_event_rate</td><td>warn</td><td>0.04</td><td>0.1</td><td>2151 silver events arrived beyond the 120min watermark</td></tr>
+<tr><td>incomplete_journey_rate</td><td>pass</td><td>0.0</td><td>0.1</td><td>9956 of 9956 synthetic arrivals reached discharge/transfer in-window</td></tr>
+<tr><td>occupancy_sanity_violations</td><td>pass</td><td>0.0</td><td>0</td><td>0 bed-state snapshots with occupied outside [0, capacity]</td></tr>
+</table>
+<h2>Evidence index</h2>
+<table>
+<tr><th>Evidence ID</th><th>Label</th><th>Value</th><th>Source table</th><th>Supporting records</th><th>Sample event IDs</th><th>Confidence</th></tr>
+<tr><td>EV-WAIT-T1</td><td>Triage 1 wait (avg / p90 min)</td><td>2.3 / 3.5</td><td>gold_wait_by_triage</td><td>211</td><td>EVT-0000198, EVT-0000538, EVT-0000773</td><td>medium</td></tr>
+<tr><td>EV-WAIT-T2</td><td>Triage 2 wait (avg / p90 min)</td><td>16.7 / 25.8</td><td>gold_wait_by_triage</td><td>1313</td><td>EVT-0000198, EVT-0000538, EVT-0000773</td><td>medium</td></tr>
+<tr><td>EV-WAIT-T3</td><td>Triage 3 wait (avg / p90 min)</td><td>56.1 / 87.9</td><td>gold_wait_by_triage</td><td>4106</td><td>EVT-0000198, EVT-0000538, EVT-0000773</td><td>medium</td></tr>
+<tr><td>EV-WAIT-T4</td><td>Triage 4 wait (avg / p90 min)</td><td>101.1 / 159.0</td><td>gold_wait_by_triage</td><td>3149</td><td>EVT-0000198, EVT-0000538, EVT-0000773</td><td>medium</td></tr>
+<tr><td>EV-WAIT-T5</td><td>Triage 5 wait (avg / p90 min)</td><td>143.2 / 226.5</td><td>gold_wait_by_triage</td><td>1177</td><td>EVT-0000198, EVT-0000538, EVT-0000773</td><td>medium</td></tr>
+<tr><td>EV-OCC-ED</td><td>ED avg occupancy</td><td>80.2% (peak 100.0%)</td><td>gold_unit_occupancy</td><td>720</td><td>EVT-0001761, EVT-0001762, EVT-0001763</td><td>medium</td></tr>
+<tr><td>EV-OCC-MEDSURG</td><td>MEDSURG avg occupancy</td><td>77.9% (peak 99.2%)</td><td>gold_unit_occupancy</td><td>720</td><td>EVT-0001809, EVT-0001810, EVT-0001811</td><td>medium</td></tr>
+<tr><td>EV-OCC-ICU</td><td>ICU avg occupancy</td><td>77.8% (peak 100.0%)</td><td>gold_unit_occupancy</td><td>720</td><td>EVT-0001857, EVT-0001858, EVT-0001859</td><td>medium</td></tr>
+<tr><td>EV-OCC-OBSERVATION</td><td>OBSERVATION avg occupancy</td><td>77.4% (peak 100.0%)</td><td>gold_unit_occupancy</td><td>720</td><td>EVT-0001785, EVT-0001786, EVT-0001787</td><td>medium</td></tr>
+<tr><td>EV-OCC-TELEMETRY</td><td>TELEMETRY avg occupancy</td><td>77.3% (peak 98.4%)</td><td>gold_unit_occupancy</td><td>720</td><td>EVT-0001833, EVT-0001834, EVT-0001835</td><td>medium</td></tr>
+<tr><td>EV-BOARD-MEDSURG</td><td>Boarding to MEDSURG (avg / p90 min)</td><td>169.4 / 296.6</td><td>gold_boarding_by_destination</td><td>1378</td><td>EVT-0001375, EVT-0000295, EVT-0000685</td><td>medium</td></tr>
+<tr><td>EV-BOARD-OBSERVATION</td><td>Boarding to OBSERVATION (avg / p90 min)</td><td>167.5 / 284.7</td><td>gold_boarding_by_destination</td><td>955</td><td>EVT-0000720, EVT-0001750, EVT-0001325</td><td>medium</td></tr>
+<tr><td>EV-BOARD-TELEMETRY</td><td>Boarding to TELEMETRY (avg / p90 min)</td><td>164.1 / 286.4</td><td>gold_boarding_by_destination</td><td>678</td><td>EVT-0000575, EVT-0001395, EVT-0000470</td><td>medium</td></tr>
+<tr><td>EV-BOARD-ICU</td><td>Boarding to ICU (avg / p90 min)</td><td>163.9 / 281.8</td><td>gold_boarding_by_destination</td><td>707</td><td>EVT-0001635, EVT-0001160, EVT-0001555</td><td>medium</td></tr>
+<tr><td>EV-STAFF-ICU</td><td>ICU staffing fill rate</td><td>90.3% (35 understaffed shifts)</td><td>gold_staffing_by_unit</td><td>90</td><td>EVT-0001893, EVT-0001894, EVT-0001895</td><td>medium</td></tr>
+<tr><td>EV-STAFF-OBSERVATION</td><td>OBSERVATION staffing fill rate</td><td>90.3% (35 understaffed shifts)</td><td>gold_staffing_by_unit</td><td>90</td><td>EVT-0001884, EVT-0001885, EVT-0001886</td><td>medium</td></tr>
+<tr><td>EV-STAFF-ED</td><td>ED staffing fill rate</td><td>90.8% (53 understaffed shifts)</td><td>gold_staffing_by_unit</td><td>90</td><td>EVT-0001881, EVT-0001882, EVT-0001883</td><td>medium</td></tr>
+<tr><td>EV-STAFF-MEDSURG</td><td>MEDSURG staffing fill rate</td><td>91.0% (30 understaffed shifts)</td><td>gold_staffing_by_unit</td><td>90</td><td>EVT-0001887, EVT-0001888, EVT-0001889</td><td>medium</td></tr>
+<tr><td>EV-STAFF-TELEMETRY</td><td>TELEMETRY staffing fill rate</td><td>91.7% (20 understaffed shifts)</td><td>gold_staffing_by_unit</td><td>90</td><td>EVT-0001890, EVT-0001891, EVT-0001892</td><td>medium</td></tr>
+</table>
+<hr>
+<h3>Lineage footer</h3>
+<ul>
+<li>Run ID: `run-seed42-days30` · seed 42 · days 30</li>
+<li>Stage counts: {&#x27;generator&#x27;: {&#x27;total_events&#x27;: 54104, &#x27;patients&#x27;: 9956, &#x27;days&#x27;: 30, &#x27;seed&#x27;: 42, &#x27;by_type&#x27;: {&#x27;arrival&#x27;: 10007, &#x27;bed_assigned&#x27;: 9997, &#x27;bed_state&#x27;: 3623, &#x27;discharge&#x27;: 6269, &#x27;disposition_decision&#x27;: 10010, &#x27;mystery_event&#x27;: 1, &#x27;staffing_shift&#x27;: 456, &#x27;transfer&#x27;: 3737, &#x27;triage&#x27;: 10004}, &#x27;duplicates_injected&#x27;: 269, &#x27;contract_violations_injected&#x27;: 5, &#x27;schema_versions&#x27;: {&#x27;1&#x27;: 26994, &#x27;2&#x27;: 27110}}, &#x27;bronze&#x27;: {&#x27;bronze_rows&#x27;: 54104, &#x27;violation_rows&#x27;: 5, &#x27;drift_fields&#x27;: {&#x27;v2:arrival_mode&#x27;: 5013, &#x27;v2:bed_zone&#x27;: 5012}}, &#x27;silver&#x27;: {&#x27;silver_rows&#x27;: 53830, &#x27;duplicates_removed&#x27;: 269, &#x27;quarantined_events&#x27;: 5, &#x27;late_events&#x27;: 2151}, &#x27;gold_rows&#x27;: {&#x27;gold_hourly_flow&#x27;: 731, &#x27;gold_wait_by_triage&#x27;: 5, &#x27;gold_unit_occupancy&#x27;: 5, &#x27;gold_boarding_by_destination&#x27;: 4, &#x27;gold_staffing_by_unit&#x27;: 5, &#x27;gold_daily_kpis&#x27;: 31}}</li>
+<li>Watermark: {&#x27;watermark_event_time&#x27;: &#x27;2026-02-04T09:17:37Z&#x27;, &#x27;allowed_lateness_minutes&#x27;: 120, &#x27;late_events&#x27;: 2151, &#x27;total_events&#x27;: 53830}</li>
+<li>Schema drift observed: {&#x27;v2:arrival_mode&#x27;: 5013, &#x27;v2:bed_zone&#x27;: 5012}</li>
+<li>Pipeline: synthetic generator -&gt; bronze (contracts/quarantine) -&gt; silver (dedupe, watermark, late flags) -&gt; gold KPI marts -&gt; analytics -&gt; this report.</li>
+<li>SYNTHETIC DATA ONLY — independent personal portfolio project. No real patient data. Operational flow analytics only; not medical advice, diagnosis, or a clinical recommendation.</li>
+</ul>
+</body></html>

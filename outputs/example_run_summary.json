@@ -1,0 +1,212 @@
+{
+  "disclaimer": "SYNTHETIC DATA ONLY \u2014 independent personal portfolio project. No real patient data. Operational flow analytics only; not medical advice, diagnosis, or a clinical recommendation.",
+  "run_id": "run-seed42-days30",
+  "seed": 42,
+  "days": 30,
+  "dataset": {
+    "total_events": 54104,
+    "patients": 9956,
+    "days": 30,
+    "seed": 42,
+    "by_type": {
+      "arrival": 10007,
+      "bed_assigned": 9997,
+      "bed_state": 3623,
+      "discharge": 6269,
+      "disposition_decision": 10010,
+      "mystery_event": 1,
+      "staffing_shift": 456,
+      "transfer": 3737,
+      "triage": 10004
+    },
+    "duplicates_injected": 269,
+    "contract_violations_injected": 5,
+    "schema_versions": {
+      "1": 26994,
+      "2": 27110
+    }
+  },
+  "bronze": {
+    "bronze_rows": 54104,
+    "violation_rows": 5,
+    "drift_fields": {
+      "v2:arrival_mode": 5013,
+      "v2:bed_zone": 5012
+    }
+  },
+  "silver": {
+    "silver_rows": 53830,
+    "duplicates_removed": 269,
+    "quarantined_events": 5,
+    "late_events": 2151
+  },
+  "gold_rows": {
+    "gold_hourly_flow": 731,
+    "gold_wait_by_triage": 5,
+    "gold_unit_occupancy": 5,
+    "gold_boarding_by_destination": 4,
+    "gold_staffing_by_unit": 5,
+    "gold_daily_kpis": 31
+  },
+  "dq": [
+    {
+      "check_name": "quarantine_rate",
+      "status": "pass",
+      "observed": 0.0001,
+      "threshold": 0.01,
+      "detail": "5 contract-violating events quarantined of 54104 received"
+    },
+    {
+      "check_name": "late_event_rate",
+      "status": "warn",
+      "observed": 0.04,
+      "threshold": 0.1,
+      "detail": "2151 silver events arrived beyond the 120min watermark"
+    },
+    {
+      "check_name": "incomplete_journey_rate",
+      "status": "pass",
+      "observed": 0.0,
+      "threshold": 0.1,
+      "detail": "9956 of 9956 synthetic arrivals reached discharge/transfer in-window"
+    },
+    {
+      "check_name": "occupancy_sanity_violations",
+      "status": "pass",
+      "observed": 0.0,
+      "threshold": 0,
+      "detail": "0 bed-state snapshots with occupied outside [0, capacity]"
+    }
+  ],
+  "dq_status": "WARN \u2014 usable, with flagged caveats",
+  "totals": {
+    "arrivals": 9956,
+    "discharges": 6238,
+    "transfers": 3718,
+    "days_covered": 31,
+    "total_boarding_hours": 10342.6
+  },
+  "forecast": {
+    "horizon": "next 8-hour shift",
+    "forecast_arrivals": 109,
+    "forecast_arrivals_range": [
+      87,
+      131
+    ],
+    "method": "mean hourly arrivals over the full window x 8, +/-20% band; risk = 0.30 net-flow pressure + 0.30 ED occupancy + 0.25 boarding p90 + 0.15 staffing gap (each 0-100)",
+    "risk_score": 45.5,
+    "risk_band": "elevated",
+    "components": {
+      "net_flow_pressure": 29.5,
+      "ed_occupancy": 34.0,
+      "boarding": 82.4,
+      "staffing_gap": 38.9
+    },
+    "recent_24h": {
+      "arrivals": 227,
+      "outflow": 309,
+      "net": -82
+    },
+    "evidence_ids": [
+      "EV-OCC-ED",
+      "EV-WAIT-T3"
+    ],
+    "confidence": "medium",
+    "dq_status": "WARN \u2014 usable, with flagged caveats"
+  },
+  "bottlenecks": [
+    {
+      "stage": "Boarding to MEDSURG",
+      "evidence_id": "EV-BOARD-MEDSURG",
+      "score": 82.4,
+      "formula": "p90 boarding / 360min ceiling x 100",
+      "detail": "p90 boarding 296.6 min; 3891.2 boarding-hours in window"
+    },
+    {
+      "stage": "ED waiting queue (triage 3)",
+      "evidence_id": "EV-WAIT-T3",
+      "score": 48.8,
+      "formula": "p90 wait / 180min target ceiling x 100",
+      "detail": "p90 wait 87.9 min across 4106 patients"
+    },
+    {
+      "stage": "Bed turnaround / cleaning (MEDSURG)",
+      "evidence_id": "EV-OCC-MEDSURG",
+      "score": 43.8,
+      "formula": "avg beds in cleaning / 8 x 100",
+      "detail": "avg 3.5 beds in cleaning per snapshot"
+    },
+    {
+      "stage": "Staffing fill (ICU)",
+      "evidence_id": "EV-STAFF-ICU",
+      "score": 38.9,
+      "formula": "(1 - fill rate) / 25pts x 100",
+      "detail": "fill 90.3%; 35 shifts below 90% fill"
+    },
+    {
+      "stage": "ED bed occupancy",
+      "evidence_id": "EV-OCC-ED",
+      "score": 34.0,
+      "formula": "(avg occupancy - 70%) / 30pts x 100",
+      "detail": "avg 80.2%, peak 100.0%, avg 8.1 beds available"
+    }
+  ],
+  "recommendations": [
+    {
+      "recommendation_id": "REC-01",
+      "title": "Activate flex-bed / flex-staffing coordination for peak hours",
+      "action": "Coordinate opening flex ED spaces and flex staffing for the 10:00-20:00 peak window; re-check occupancy hourly against EV-OCC-ED.",
+      "evidence_ids": [
+        "EV-OCC-ED",
+        "EV-WAIT-T3"
+      ],
+      "trigger": "ED avg occupancy 80.2% >= 80%",
+      "confidence": "medium",
+      "dq_status": "WARN \u2014 usable, with flagged caveats",
+      "scope": "operational coordination only \u2014 not a clinical recommendation"
+    },
+    {
+      "recommendation_id": "REC-02",
+      "title": "Run twice-daily transfer-coordination huddles",
+      "action": "Align ED, bed management, and receiving units on pending transfers; sequence bed cleaning to the longest-boarding destinations first.",
+      "evidence_ids": [
+        "EV-BOARD-MEDSURG",
+        "EV-OCC-ED"
+      ],
+      "trigger": "p90 boarding 296.6 min >= 180 min",
+      "confidence": "medium",
+      "dq_status": "WARN \u2014 usable, with flagged caveats",
+      "scope": "operational coordination only \u2014 not a clinical recommendation"
+    },
+    {
+      "recommendation_id": "REC-03",
+      "title": "Draw on the flex staffing pool for understaffed units",
+      "action": "Prioritise flex-pool cover for ICU shifts forecast below 90% fill; publish the fill-rate evidence with the roster request.",
+      "evidence_ids": [
+        "EV-STAFF-ICU"
+      ],
+      "trigger": "ICU fill 90.3% < 92%",
+      "confidence": "medium",
+      "dq_status": "WARN \u2014 usable, with flagged caveats",
+      "scope": "operational coordination only \u2014 not a clinical recommendation"
+    },
+    {
+      "recommendation_id": "REC-04",
+      "title": "Pre-position capacity for the next shift",
+      "action": "Brief the incoming shift on the forecast arrival range and net-flow pressure; stage transfer paperwork and bed-cleaning priority in advance.",
+      "evidence_ids": [
+        "EV-OCC-ED",
+        "EV-WAIT-T3"
+      ],
+      "trigger": "wait-risk score 45.5 (elevated)",
+      "confidence": "medium",
+      "dq_status": "WARN \u2014 usable, with flagged caveats",
+      "scope": "operational coordination only \u2014 not a clinical recommendation"
+    }
+  ],
+  "outputs": {
+    "db": "outputs/run/hospital_flow.db",
+    "markdown": "outputs/run/decision_report.md",
+    "html": "outputs/run/decision_report.html"
+  }
+}
